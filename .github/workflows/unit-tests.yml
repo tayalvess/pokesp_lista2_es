@@ -1,0 +1,31 @@
+
+name: Testes unitarios PokeESP
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar CMake
+        run: cmake --version
+
+      - name: Compilar testes
+        run: |
+          cmake -S PokeESP_com_testes_unitarios/examples/yolo26_detect/tests -B build-tests
+          cmake --build build-tests --parallel 2
+
+      - name: Executar testes
+        run: ctest --test-dir build-tests --output-on-failure
